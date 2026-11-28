@@ -105,19 +105,3 @@ Real-time folder monitoring, folder/recursive scanning, HMAC-signed baselines, e
 
 ## Conclusion
 The project shows that hashing gives a fast, reliable way to detect any change to a file. Even a one-character edit produces a completely different hash, which makes tampering visible.
-
-## Viva questions and answers
-1. **What is file integrity?** Assurance that a file has not been altered, accidentally or deliberately.
-2. **What is a hash function?** A function that converts input of any size to a fixed-size digest.
-3. **Why SHA-256 and not MD5?** MD5 (and SHA-1) have practical collision attacks; SHA-2 does not.
-4. **Output sizes?** SHA-256: 256 bits (64 hex chars). SHA-512: 512 bits (128 hex chars).
-5. **Can you recover a file from its hash?** No, hashing is one-way.
-6. **What is the avalanche effect?** A tiny input change flips about half of the output bits.
-7. **Why read in chunks?** To hash huge files without loading them into RAM.
-8. **Is hashing the same as encryption?** No. Encryption is reversible with a key; hashing is not and has no key.
-9. **What is a baseline?** The trusted hash recorded while the file was known to be good.
-10. **Weakness of this project?** The baseline JSON can be edited by an attacker with local access; fix with signing or remote/read-only storage.
-11. **What is a collision?** Two different inputs with the same hash; infeasible for SHA-2.
-12. **Real-world uses?** Download verification, forensics, antivirus, Tripwire/AIDE, Git, blockchain.
-13. **Why does the file show MISSING after a rename?** Records are matched by path.
-14. **Is data sent to the internet?** No; Flask listens only on 127.0.0.1.
