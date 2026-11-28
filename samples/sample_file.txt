@@ -1,0 +1,2 @@
+This is a sample file for the File-Integrity Verification System.
+Hash it, save a baseline, then change even one character and verify again.

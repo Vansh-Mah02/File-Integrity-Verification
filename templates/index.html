@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File-Integrity Verification System</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<aside class="side">
+  <div class="brand"><span class="logo">&#128737;</span><div><b>FileGuard</b><small>Integrity Verification</small></div></div>
+  <nav>
+    <button data-page="dashboard" class="active">Dashboard</button>
+    <button data-page="scanner">File Scanner</button>
+    <button data-page="baselines">Baseline Manager</button>
+    <button data-page="verify">Verify Files</button>
+    <button data-page="history">Verification History</button>
+    <button data-page="demo">Modification Demo</button>
+    <button data-page="about">About Project</button>
+  </nav>
+  <p class="note">Demonstration tool. Everything stays on this computer; no file or hash is uploaded anywhere.</p>
+</aside>
+<main>
+<section class="page active" id="p-dashboard">
+  <h1>Dashboard</h1>
+  <div class="cards">
+    <div class="card"><span>Files monitored</span><b id="c-total">0</b></div>
+    <div class="card ok"><span>Verified</span><b id="c-ok">0</b></div>
+    <div class="card bad"><span>Modified</span><b id="c-bad">0</b></div>
+    <div class="card warn"><span>Missing</span><b id="c-miss">0</b></div>
+    <div class="card"><span>Total checks</span><b id="c-checks">0</b></div>
+  </div>
+  <div class="split">
+    <div class="panel"><h2>Status summary</h2>
+      <div class="donutwrap"><div id="donut"><span id="donutNum">0</span></div>
+      <ul class="legend"><li><i style="background:var(--green)"></i>Verified</li><li><i style="background:var(--red)"></i>Modified</li><li><i style="background:var(--orange)"></i>Missing</li><li><i style="background:#3b4a6b"></i>Not checked yet</li></ul></div></div>
+    <div class="panel"><h2>Recent activity</h2>
+      <div class="scroll"><table><thead><tr><th>File</th><th>Time</th><th>Result</th></tr></thead><tbody id="recent"></tbody></table></div></div>
+  </div>
+</section>
+
+<section class="page" id="p-scanner">
+  <h1>File Scanner</h1>
+  <div class="panel">
+    <div class="row">
+      <button class="btn primary" id="pickBtn">Select files</button>
+      <input id="pathIn" placeholder="or paste a full file path, e.g. C:\Users\me\Documents\report.pdf">
+      <button class="btn" id="addPath">Add path</button>
+      <select id="algo"><option value="sha256">SHA-256</option><option value="sha512">SHA-512</option></select>
+      <button class="btn primary" id="hashAll">Generate hashes</button>
+      <button class="btn" id="clearScan">Clear</button>
+    </div>
+    <p class="hint">Files are only read, never changed. Large files are hashed in 1 MB chunks.</p>
+    <div class="scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Size</th><th>Last modified</th><th>Location</th><th>Hash</th><th></th></tr></thead><tbody id="scanBody"></tbody></table></div>
+    <p class="empty" id="scanEmpty">No files selected yet. Choose files to see their details.</p>
+  </div>
+</section>
+
+<section class="page" id="p-baselines">
+  <h1>Baseline Manager</h1>
+  <div class="panel">
+    <div class="row"><input id="bq" placeholder="Search by file name"><select id="bs">
+      <option value="ALL">All statuses</option><option value="VERIFIED">Verified</option><option value="MODIFIED">Modified</option><option value="MISSING">Missing</option><option value="UNCHECKED">Not checked</option></select></div>
+    <div class="scroll"><table><thead><tr><th>File</th><th>Algorithm</th><th>Baseline hash</th><th>Created</th><th>Status</th><th>Actions</th></tr></thead><tbody id="baseBody"></tbody></table></div>
+    <p class="empty" id="baseEmpty">No baselines found. Save one from the File Scanner.</p>
+  </div>
+</section>
+
+<section class="page" id="p-verify">
+  <h1>Verify Files</h1>
+  <div class="panel">
+    <div class="row"><button class="btn primary" id="vAll">Verify all baselines</button>
+      <button class="btn" id="vPick">Select files to verify</button>
+      <select id="valgo"><option value="sha256">SHA-256</option><option value="sha512">SHA-512</option></select></div>
+    <p class="hint">"Select files" checks the chosen files against their baseline for the algorithm shown. Files without a baseline are reported as such.</p>
+    <div class="scroll"><table><thead><tr><th>File</th><th>Algorithm</th><th>Baseline hash</th><th>Current hash</th><th>Result</th></tr></thead><tbody id="vBody"></tbody></table></div>
+    <p class="empty" id="vEmpty">No checks run in this session yet.</p>
+  </div>
+</section>
+
+<section class="page" id="p-history">
+  <h1>Verification History</h1>
+  <div class="panel">
+    <div class="row"><input id="hq" placeholder="Search by file name"><select id="hs">
+      <option value="ALL">All results</option><option value="VERIFIED">Verified</option><option value="MODIFIED">Modified</option><option value="MISSING">Missing</option><option value="NO_BASELINE">No baseline</option></select></div>
+    <div class="scroll"><table><thead><tr><th>File</th><th>Date and time</th><th>Algorithm</th><th>Previous baseline hash</th><th>Current hash</th><th>Status</th></tr></thead><tbody id="histBody"></tbody></table></div>
+    <p class="empty" id="histEmpty">No history yet. Run a verification to create entries.</p>
+  </div>
+</section>
+
+<section class="page" id="p-demo">
+  <h1>Modification Demo</h1>
+  <div class="panel"><p class="hint">Uses only <code>samples/demo_file.txt</code>, a file this app creates for the demo. Your own files are never changed.</p>
+    <div class="steps">
+      <div class="step"><h3>Step 1: Create the demo file and baseline</h3><p>Creates the file, computes its SHA-256 hash and saves it as the baseline.</p><button class="btn primary" id="d1">Create demo file</button><pre id="d1out" class="out"></pre></div>
+      <div class="step"><h3>Step 2: Change the file</h3><p>Open it in Notepad, edit and save. Or let the app append one line to the demo file.</p><button class="btn" id="d2a">Open in Notepad</button> <button class="btn" id="d2b">Append a line (demo file only)</button></div>
+      <div class="step"><h3>Step 3: Verify again</h3><p>Compare the current hash with the baseline.</p><button class="btn primary" id="d3">Verify demo file</button><div id="d3out"></div></div>
+    </div></div>
+</section>
+
+<section class="page" id="p-about">
+  <h1>About Project</h1>
+  <div class="panel prose">
+    <h2>What is file integrity?</h2><p>File integrity means a file is exactly the same as when it was created: nothing has been changed, damaged or tampered with, by accident or on purpose.</p>
+    <h2>What is cryptographic hashing?</h2><p>A hash function turns any amount of data into a fixed-length "fingerprint". The same input always gives the same hash. It cannot be reversed, and two different inputs should never give the same hash.</p>
+    <h2>How SHA-256 works (high level)</h2><p>SHA-256 splits the data into 512-bit blocks (adding padding at the end). Each block is mixed into an internal 256-bit state through 64 rounds of bitwise operations, rotations and additions. After the last block, the state is the 64-character hash. SHA-512 works similarly with 1024-bit blocks and a 512-bit result (128 characters).</p>
+    <h2>Why does changing a file change the hash?</h2><p>Every bit of the input affects every round of the calculation (the avalanche effect). Changing one character changes roughly half the bits of the output, so the new hash looks completely different.</p>
+    <h2>Purpose of this project</h2><p>To demonstrate how hashes detect modified, corrupted or missing files: save a baseline, then verify later.</p>
+    <div class="callout">Limitation: baselines are stored in a JSON file on the same computer. An attacker who can change your files could also change that JSON file. Real systems keep baselines on read-only media or a separate, protected system, or sign them.</div>
+  </div>
+</section>
+</main>
+<div id="modal" class="modal"><div class="mbox"><div id="mbody"></div><div class="row end"><button class="btn" id="mno">Cancel</button><button class="btn primary" id="myes">Confirm</button></div></div></div>
+<div id="toast"></div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
